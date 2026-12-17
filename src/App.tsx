@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import './App.css'
 
 const links = [
@@ -23,13 +23,16 @@ const networkNotes = [
 
 const petIntroductions = {
   hero: 'Hi, I’m Varun, a second-year CSE student from the Nilgiris. I’m focused on problem solving and growing as a developer.',
-  about: 'I’m building a strong foundation in data structures and algorithms, while practicing C++ and Java.',
-  skills: 'Competitive programming and DSA are my strongest focus. I’m growing my skills in C++ and Java.',
+  about: 'I’m building a strong foundation in data structures and algorithms, while practicing C++ and Java. I’ve completed coursework in Operating Systems, Graph Theory, DSA, Data Design, Design and Analysis of Algorithms, Advanced Algorithms, Artificial Intelligence, Java, Oracle DBMS, Discrete Mathematics, and Random Processes.',
+  skills: 'Competitive programming and DSA are my strongest focus. I’m growing my skills in C++ and Java, and have completed Operating Systems coursework.',
   milestones: 'I keep showing up: I’ve earned LeetCode’s 50- and 100-day badges and completed courses and certifications.',
   leadership: 'I served as first-year President of the Student Leadership Council and now help lead Inovex and Kindle Club.',
   devfest: 'I attended Google DevFest 2026 at Kumaraguru College of Technology to learn from the developer community.',
   contact: 'I’m open to internship opportunities. You can reach me by email or find me on my coding profiles.',
 }
+
+type AIVisitor = { id: number; x: number; originX: number; y: number; character: 'chatgpt' | 'gemini' | 'claude' | 'antigravity' | 'copilot' | 'cursor' | 'deepseek'; entry: 'left' | 'right' | 'top' | 'bottom' }
+type ParticleBurst = { id: number; x: number; y: number }
 
 function NetworkMap() {
   const [activeNote, setActiveNote] = useState(networkNotes[0])
@@ -87,7 +90,28 @@ function App() {
   const [emailCopied, setEmailCopied] = useState(false)
   const [petOpen, setPetOpen] = useState(false)
   const [petText, setPetText] = useState(petIntroductions.hero)
+  const [aiVisitors, setAiVisitors] = useState<AIVisitor[]>([])
+  const [activeAIId, setActiveAIId] = useState<number | null>(null)
+  const [particleBursts, setParticleBursts] = useState<ParticleBurst[]>([])
+  const [aiMessage, setAiMessage] = useState('')
   const brainPetRef = useRef<HTMLButtonElement>(null)
+  const themeToggleRef = useRef<HTMLButtonElement>(null)
+  const mouseXRef = useRef(typeof window === 'undefined' ? 0 : window.innerWidth / 2)
+  const toggleTheme = () => {
+    const nextTheme = theme === 'light' ? 'dark' : 'light'
+    const toggleBounds = themeToggleRef.current?.getBoundingClientRect()
+    if (toggleBounds) {
+      document.documentElement.style.setProperty('--theme-origin-x', `${toggleBounds.left + toggleBounds.width / 2}px`)
+      document.documentElement.style.setProperty('--theme-origin-y', `${toggleBounds.top + toggleBounds.height / 2}px`)
+    }
+    const transitionDocument = document as Document & { startViewTransition?: (update: () => void) => { finished: Promise<void> } }
+    if (transitionDocument.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      transitionDocument.startViewTransition(() => {
+        document.documentElement.dataset.theme = nextTheme
+        setTheme(nextTheme)
+      })
+    } else setTheme(nextTheme)
+  }
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     try { localStorage.setItem('portfolio-theme', theme) } catch { /* Theme still works when storage is unavailable. */ }
@@ -209,6 +233,7 @@ function App() {
       if (event.pointerType !== 'mouse') return
       const edgePadding = pet.offsetWidth / 2 + 12
       nextX = Math.max(edgePadding, Math.min(window.innerWidth - edgePadding, event.clientX))
+      mouseXRef.current = nextX
       pet.dataset.direction = nextX >= lastX ? 'right' : 'left'
       if (pet.parentElement) {
         const stage = pet.parentElement
@@ -234,19 +259,27 @@ function App() {
     let scrollTimer = 0
     let engaged = false
     let nextIdleGesture: 'wave' | 'yawn' = 'wave'
-    const runGesture = (gesture: 'jump' | 'wave' | 'yawn' | 'welcome', duration = 1050) => {
+    const runGesture = (gesture: 'jump' | 'wave' | 'yawn' | 'welcome' | 'blink' | 'surprised' | 'backflip', duration = 1050) => {
+      if (pet.dataset.aiState && pet.dataset.aiState !== 'NORMAL') return
       window.clearTimeout(gestureTimer)
       pet.dataset.gesture = gesture
       gestureTimer = window.setTimeout(() => {
         if (pet.dataset.gesture === gesture) delete pet.dataset.gesture
       }, duration)
     }
-    const scheduleIdleGesture = (delay = 10000) => {
+    const scheduleIdleGesture = (delay = 8000 + Math.random() * 10000) => {
       window.clearTimeout(idleTimer)
       idleTimer = window.setTimeout(() => {
-        if (!engaged) {
-          runGesture(nextIdleGesture, 1300)
-          nextIdleGesture = nextIdleGesture === 'wave' ? 'yawn' : 'wave'
+        if (!engaged && (!pet.dataset.aiState || pet.dataset.aiState === 'NORMAL')) {
+          const roll = Math.random()
+          if (roll < .12) runGesture('backflip', 1250)
+          else if (roll < .34) runGesture('surprised', 900)
+          else if (roll < .54) runGesture('blink', 550)
+          else if (roll < .77) runGesture('jump', 750)
+          else {
+            runGesture(nextIdleGesture, 1300)
+            nextIdleGesture = nextIdleGesture === 'wave' ? 'yawn' : 'wave'
+          }
         }
         scheduleIdleGesture()
       }, delay)
@@ -265,7 +298,7 @@ function App() {
     const onBlur = () => { if (!pet.matches(':hover')) rest() }
     const reactToScroll = () => {
       window.clearTimeout(scrollTimer)
-      scrollTimer = window.setTimeout(() => { if (!engaged) runGesture(Math.random() < 0.5 ? 'jump' : 'wave') }, 180)
+      scrollTimer = window.setTimeout(() => { if (!engaged && (!pet.dataset.aiState || pet.dataset.aiState === 'NORMAL')) runGesture(Math.random() < 0.5 ? 'jump' : 'wave') }, 180)
     }
     pet.addEventListener('pointerenter', onPointerEnter)
     pet.addEventListener('pointerleave', onPointerLeave)
@@ -286,6 +319,106 @@ function App() {
       delete pet.dataset.gesture
     }
   }, [])
+  useEffect(() => {
+    const pet = brainPetRef.current
+    const stage = pet?.parentElement
+    if (!pet || !stage) return
+    type InteractionMode = 'NORMAL' | 'AI_DETECTION' | 'ATTACK' | 'CELEBRATION'
+    let mode: InteractionMode = 'NORMAL'
+    let activeId: number | null = null
+    let visitors: AIVisitor[] = []
+    let nextId = 0
+    let detectionAt = 0
+    let celebrationAt = 0
+    let frame = 0
+    let previousFrameAt = performance.now()
+    let messageTimer = 0
+    let burstId = 0
+    let spawnTimer = 0
+    const models: AIVisitor['character'][] = ['chatgpt', 'gemini', 'claude', 'antigravity', 'copilot', 'cursor', 'deepseek']
+    const victoryLines = [
+      'Human Intelligence Wins!',
+      'Outcoded by a brain with a pulse.',
+      'Nice try, silicon sidekick.',
+      'Creativity: still human-powered.',
+      'That idea needed a human touch.',
+      'Brains: 1. Bots: back to the prompt.',
+      'The carbon-based coder takes this round.',
+      'Plot twist: intuition compiled first.',
+      'Another byte-sized victory!',
+      'Original thinking remains undefeated.',
+    ]
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const setMode = (next: InteractionMode) => {
+      mode = next
+      pet.dataset.aiState = next
+    }
+    const renderVisitors = () => setAiVisitors([...visitors])
+    const spawn = () => {
+      const width = window.innerWidth
+      const height = window.innerHeight
+      const direction = (['left', 'right', 'top', 'bottom'] as const)[Math.floor(Math.random() * 4)]
+      const edge = Math.min(100, width / 3)
+      const x = Math.max(edge, Math.min(width - edge, edge + Math.random() * Math.max(1, width - edge * 2)))
+      visitors.push({ id: ++nextId, x, originX: x, y: height - 48, character: models[Math.floor(Math.random() * models.length)], entry: direction })
+      renderVisitors()
+    }
+    const tick = (now: number) => {
+      const frameSeconds = Math.min((now - previousFrameAt) / 1000, .04)
+      previousFrameAt = now
+      if (mode === 'NORMAL' && visitors.length) {
+        activeId = visitors[0].id
+        setActiveAIId(activeId)
+        pet.classList.remove('is-walking')
+        delete pet.dataset.gesture
+        setMode('AI_DETECTION')
+        detectionAt = now + 700
+      } else if (mode === 'AI_DETECTION' && now >= detectionAt) {
+        setMode('ATTACK')
+      } else if (mode === 'ATTACK' && activeId !== null) {
+        const target = visitors.find((visitor) => visitor.id === activeId)
+        if (!target) {
+          setMode('CELEBRATION')
+          celebrationAt = now + 900
+        } else {
+          const brainX = Number.parseFloat(stage.style.left) || window.innerWidth / 2
+          const distance = brainX - target.x
+          if (Math.abs(distance) <= 22) {
+            visitors = visitors.filter((visitor) => visitor.id !== target.id)
+            renderVisitors()
+            const nextBurst = { id: ++burstId, x: target.x, y: target.y }
+            setParticleBursts((bursts) => [...bursts, nextBurst])
+            pet.dataset.gesture = 'kick'
+            window.setTimeout(() => { if (pet.dataset.gesture === 'kick') delete pet.dataset.gesture }, 520)
+            window.setTimeout(() => setParticleBursts((bursts) => bursts.filter((burst) => burst.id !== nextBurst.id)), 720)
+            setAiMessage(victoryLines[Math.floor(Math.random() * victoryLines.length)])
+            window.clearTimeout(messageTimer)
+            messageTimer = window.setTimeout(() => setAiMessage(''), 1850)
+            setMode('CELEBRATION')
+            celebrationAt = now + 1250
+          } else {
+            target.x += Math.sign(distance) * Math.min(Math.abs(distance), (reducedMotion ? 520 : 290) * frameSeconds)
+            const targetElement = document.querySelector<HTMLElement>(`.ai-character[data-ai-id="${target.id}"]`)
+            if (targetElement) targetElement.style.translate = `${target.x - target.originX}px 0`
+          }
+        }
+      } else if (mode === 'CELEBRATION' && now >= celebrationAt) {
+        activeId = null
+        setActiveAIId(null)
+        setMode('NORMAL')
+      }
+      frame = window.requestAnimationFrame(tick)
+    }
+    pet.dataset.aiState = 'NORMAL'
+    if (!reducedMotion) spawnTimer = window.setInterval(spawn, 20000)
+    frame = window.requestAnimationFrame(tick)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.clearInterval(spawnTimer)
+      window.clearTimeout(messageTimer)
+      delete pet.dataset.aiState
+    }
+  }, [])
 
   return <>
   <div className="site-shell" id="top">
@@ -293,7 +426,7 @@ function App() {
     <header className="topbar">
       <a className="brand" href="#top" aria-label="Varun G, home"><span className="brand-mark">VG<span>.</span></span><span className="brand-note">PERSONAL PORTFOLIO<br />THE NILGIRIS, INDIA</span></a>
       <nav aria-label="Main navigation" className="main-nav"><a href="#about">ABOUT <span>01</span></a><a href="#experience">EXPERIENCE <span>02</span></a><a href="#contact">CONTACT <span>03</span></a></nav>
-      <button className="theme-toggle" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} type="button" aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}><span aria-hidden="true">{theme === 'light' ? '◐' : '☼'}</span><span className="theme-label">{theme === 'light' ? 'DARK' : 'LIGHT'}</span></button>
+      <button ref={themeToggleRef} className="theme-toggle" onClick={toggleTheme} type="button" aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}><span aria-hidden="true">{theme === 'light' ? '◐' : '☼'}</span><span className="theme-label">{theme === 'light' ? 'DARK' : 'LIGHT'}</span></button>
     </header>
 
     <main id="main">
@@ -308,7 +441,7 @@ function App() {
         <NetworkMap />
       </section>
 
-      <section className="intro-strip" data-pet-section="about" id="about"><p className="section-kicker">01 — A LITTLE ABOUT ME</p><div><h2>Strong foundations.<br /><em>Room to grow.</em></h2><p>I’m currently focused on data structures, algorithms, and competitive programming. Problem solving is where I feel most at home; I’m building my programming fundamentals in C++ and Java while learning from people and experiences around me.</p><p>I’m looking for an internship where I can contribute thoughtfully, learn from a team, and keep growing as an engineer.</p></div><span className="strip-mark" aria-hidden="true">↘</span></section>
+      <section className="intro-strip" data-pet-section="about" id="about"><p className="section-kicker">01 — A LITTLE ABOUT ME</p><div><h2>Strong foundations.<br /><em>Room to grow.</em></h2><p>I’m currently focused on data structures, algorithms, and competitive programming. Problem solving is where I feel most at home; I’m building my programming fundamentals in C++ and Java while learning from people and experiences around me.</p><p>Completed coursework includes Operating Systems, Graph Theory, Data Structures and Algorithms (DSA), Data Design, Design and Analysis of Algorithms, Advanced Algorithms, Artificial Intelligence, Java, Oracle Database Management Systems, Discrete Mathematics, and Random Processes.</p><p>I’m looking for an internship where I can contribute thoughtfully, learn from a team, and keep growing as an engineer.</p></div><span className="strip-mark" aria-hidden="true">↘</span></section>
 
       <section className="skills-section" data-pet-section="skills" aria-labelledby="skills-heading"><div className="section-heading"><p className="section-kicker">02 — WHAT I’M BUILDING</p><h2 id="skills-heading">A foundation in<br /><em>problem solving.</em></h2><p className="section-summary">Skills grow through practice. Here’s where I’m putting in the work.</p></div><div className="skill-list">
         <article className="skill-row"><span className="row-number">01</span><div><h3>Competitive programming &amp; DSA</h3><p>My strongest focus. I enjoy breaking down problems and practicing clear, efficient solutions.</p></div><span className="skill-tag featured">PRIMARY FOCUS</span></article>
@@ -337,7 +470,10 @@ function App() {
     </main>
     <footer className="footer"><a className="footer-brand" href="#top">VG<span>.</span></a><span>MADE WITH CURIOSITY · THE NILGIRIS, INDIA</span><a href="#top">BACK TO TOP ↑</a><span>© 2026 VARUN G</span></footer>
   </div>
+    <div className="ai-visitors" aria-hidden="true">{aiVisitors.map((visitor) => <span key={visitor.id} data-ai-id={visitor.id} className={`ai-character ${visitor.character}`} data-entry={visitor.entry} data-target={activeAIId === visitor.id ? 'true' : 'false'} style={{ left: `${visitor.x}px`, top: `${visitor.y}px` }}><i>{visitor.character === 'chatgpt' ? '✳' : visitor.character === 'gemini' ? '✦' : visitor.character === 'claude' ? '◉' : visitor.character === 'antigravity' ? '⌁' : visitor.character === 'copilot' ? '⊕' : visitor.character === 'cursor' ? '⌖' : '◈'}</i><b>{visitor.character === 'chatgpt' ? 'ChatGPT' : visitor.character === 'gemini' ? 'Gemini' : visitor.character === 'claude' ? 'Claude' : visitor.character === 'antigravity' ? 'Antigravity' : visitor.character === 'copilot' ? 'Copilot' : visitor.character === 'cursor' ? 'Cursor' : 'DeepSeek'}</b></span>)}</div>
+    <div className="ai-particles" aria-hidden="true">{particleBursts.map((burst) => <span key={burst.id} className="ai-particle-burst" style={{ left: `${burst.x}px`, top: `${burst.y}px` }}>{Array.from({ length: 6 }, (_, index) => <i key={index} style={{ '--particle-angle': `${index * 60}deg` } as CSSProperties} />)}</span>)}</div>
     <aside className="brain-pet-wrap" data-edge="center" aria-label="Interactive brain companion">
+      {aiMessage && <div className="ai-victory-message" role="status">{aiMessage}</div>}
       <div className="brain-message" id="brain-message" role="status" hidden={!petOpen}>{petText}<span className="thought-tail" aria-hidden="true" /></div>
       <button ref={brainPetRef} className="brain-pet" type="button" aria-label="Brain companion; hover or focus to meet Varun" aria-expanded={petOpen} aria-controls="brain-message" onPointerEnter={() => setPetOpen(true)} onPointerLeave={() => setPetOpen(false)} onFocus={() => setPetOpen(true)} onBlur={() => setPetOpen(false)} onClick={() => setPetOpen(true)}>
         <svg className="brain-svg" viewBox="0 0 72 72" aria-hidden="true">

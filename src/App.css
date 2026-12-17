@@ -16,7 +16,7 @@
 .network-center p{max-width:118px;margin:0;color:var(--muted);font-size:8px;line-height:1.4}.network-center strong{margin:6px 0;font-size:18px}.network-hotspot{position:absolute;z-index:3;width:22px;height:22px;padding:0;transform:translate(-50%,-50%);border:1px solid var(--accent);border-radius:50%;background:color-mix(in srgb,var(--surface) 80%,transparent);cursor:pointer;transition:transform .18s,background .18s,box-shadow .18s}.network-hotspot:before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--accent);opacity:.72}.network-hotspot:hover,.network-hotspot.is-selected{transform:translate(-50%,-50%) scale(1.16);background:var(--surface);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}.network-hotspot:focus-visible,.email-copy:focus-visible{outline:2px solid var(--accent);outline-offset:4px}.network-hotspot.curiosity{left:16.5%;top:24%}.network-hotspot.practice{left:78%;top:31.5%}.network-hotspot.consistency{left:18%;top:75%}.network-hotspot.growth{left:82.5%;top:73.5%}.email-actions{display:flex;align-items:center;flex-wrap:wrap;gap:13px}.email-copy{padding:7px 8px;border:1px solid var(--line);background:transparent;color:var(--muted);font:7px var(--mono);letter-spacing:.04em;cursor:pointer;transition:border-color .16s,color .16s}.email-copy:hover{border-color:var(--accent);color:var(--accent)}.copy-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 @media(max-width:620px){.network-center{width:118px;height:118px}.network-center p{max-width:100px;font-size:7px}.network-center strong{font-size:16px}.network-hotspot{width:20px;height:20px}.network-hotspot:before{inset:5px}.email-actions{gap:9px}}
 
-.status-star{display:inline-block;flex:0 0 auto;color:var(--accent);font-size:15px;line-height:1;transform-origin:center;animation:starBlink 1.65s steps(2,start) infinite}@keyframes starBlink{0%,100%{opacity:1;transform:scale(1) rotate(0)}50%{opacity:.24;transform:scale(.76) rotate(18deg)}}
+.status-star{display:inline-block;flex:0 0 auto;color:var(--accent);font-size:15px;line-height:1;transform-origin:center;animation:starBlink 2.3s ease-in-out infinite}@keyframes starBlink{0%,100%{opacity:.9;transform:scale(1) rotate(0)}50%{opacity:.58;transform:scale(.9) rotate(8deg)}}
 .social-links{border:1px solid var(--line);border-right:0;border-bottom:0}.social-links a{border-bottom:1px solid var(--line)}.social-links a:first-child{border-left:0}
 @media(max-width:620px){.social-links a:nth-child(3){border-left:0}.social-links a:nth-child(n+3){border-top:0}}
 
@@ -26,7 +26,7 @@
 .social-links a{position:relative;transition:color .18s,background-color .18s,transform .18s}.social-links a:hover,.social-links a:focus-visible{z-index:1;transform:translateY(-3px);background:color-mix(in srgb,var(--accent) 8%,var(--surface));color:var(--accent)}.social-icon{display:block;width:17px;height:17px;flex:none}.linkedin-icon{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}.brand-icon{opacity:.78;filter:none;transition:transform .18s,opacity .18s,filter .18s}.social-links a:hover .social-icon,.social-links a:focus-visible .social-icon{transform:scale(1.18)}.social-links a:hover .brand-icon,.social-links a:focus-visible .brand-icon{opacity:1}:root[data-theme='dark'] .brand-icon{filter:invert(1);opacity:.9}
 
 /* A small brain companion that follows the pointer along the viewport's bottom edge. */
-.brain-pet-wrap{--brain-height:54px;position:fixed;left:50%;bottom:7px;z-index:30;width:0;height:0;pointer-events:none;transition:left .18s cubic-bezier(.2,.8,.2,1)}
+.brain-pet-wrap{--brain-height:54px;position:fixed;left:50%;bottom:7px;z-index:30;width:0;height:0;pointer-events:none;transition:none;will-change:left}
 .brain-pet{position:absolute;left:0;bottom:0;display:grid;place-items:center;width:64px;height:68px;padding:0;border:0;background:transparent;transform:translateX(-50%);cursor:pointer;pointer-events:auto;touch-action:manipulation}
 .brain-pet::before{content:"";position:absolute;left:8px;right:8px;top:-14px;height:24px;background:transparent}
 .brain-pet:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:50%}
@@ -42,7 +42,7 @@
 .brain-pet.is-walking .leg-left{transform-box:fill-box;transform-origin:top;animation:brainStep .16s ease-in-out infinite alternate}
 .brain-pet.is-walking .leg-right{transform-box:fill-box;transform-origin:top;animation:brainStep .16s ease-in-out infinite alternate-reverse}
 .brain-pet[data-direction='left'] .brain-svg{transform:scaleX(-1)}
-.brain-sparkle{position:absolute;top:0;right:3px;color:var(--accent);font-size:12px;animation:starBlink 1.65s steps(2,start) infinite}
+.brain-sparkle{position:absolute;top:0;right:3px;color:var(--accent);font-size:12px;animation:starBlink 2.3s ease-in-out infinite}
 .brain-message{position:absolute;left:0;bottom:8px;width:max-content;max-width:min(230px,76vw);padding:10px 13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 5px 18px color-mix(in srgb,var(--ink) 14%,transparent);font-size:11px;line-height:1.5;pointer-events:none}
 .brain-message[hidden]{display:none}
 .brain-pet-wrap[data-edge='left'] .brain-message{transform:none}
@@ -175,3 +175,59 @@
 .network-points circle:hover{fill:var(--highlight);stroke:var(--highlight)}
 .network-center i,.network-caption b{color:var(--highlight)}
 .brain-sparkle{color:var(--highlight)}
+
+/* Circular theme reveal, centered on the theme control. */
+@keyframes themeCircleReveal{from{clip-path:circle(0 at var(--theme-origin-x,95vw) var(--theme-origin-y,4vh))}to{clip-path:circle(150vmax at var(--theme-origin-x,95vw) var(--theme-origin-y,4vh))}}
+::view-transition-old(root){animation:none;z-index:1}
+::view-transition-new(root){z-index:2;animation:themeCircleReveal .85s cubic-bezier(.2,.75,.25,1) both}
+
+/* Brain idle expressions and AI encounter states. */
+.brain-pet[data-gesture='backflip']{perspective:240px;animation:brainBackflip 1.25s cubic-bezier(.3,.7,.25,1) both}
+.brain-pet[data-gesture='blink'] .brain-face ellipse:not(.brain-mouth-open),.brain-pet[data-gesture='blink'] .brain-pupil{transform-box:fill-box;transform-origin:center;animation:brainIdleBlink .55s ease-in-out both}
+.brain-pet[data-gesture='surprised'] .brain-mouth-smile{opacity:0}
+.brain-pet[data-gesture='surprised'] .brain-mouth-open{opacity:1;transform:scale(1.8,2.1)}
+.brain-pet[data-ai-state='AI_DETECTION'] .brain-body{animation:brainNotice .55s ease-in-out infinite alternate}
+.brain-pet[data-ai-state='ATTACK'] .brain-body{animation:brainChase .34s ease-in-out infinite alternate}
+.brain-pet[data-ai-state='ATTACK'] .brain-arm-left,.brain-pet[data-ai-state='ATTACK'] .brain-arm-right{animation:brainReach .34s ease-in-out infinite alternate}
+.brain-pet[data-ai-state='CELEBRATION'] .brain-arm-left{animation:brainWelcomeLeft .78s ease-in-out infinite}
+.brain-pet[data-ai-state='CELEBRATION'] .brain-arm-right{animation:brainWelcomeRight .78s ease-in-out infinite}
+.brain-pet[data-ai-state='CELEBRATION'] .brain-body{animation:brainJump .68s cubic-bezier(.25,.7,.35,1) infinite}
+.brain-pet[data-ai-state='CELEBRATION'] .brain-leg.leg-right{animation:brainKick .48s cubic-bezier(.2,.7,.3,1) both}
+.ai-visitors{position:relative;z-index:29;pointer-events:none}
+.ai-character{position:fixed;z-index:29;display:flex;align-items:center;gap:5px;min-width:48px;justify-content:center;padding:5px 7px;border:1px solid color-mix(in srgb,var(--accent) 44%,var(--line));border-radius:15px;background:var(--surface);color:var(--ink);box-shadow:0 4px 12px color-mix(in srgb,var(--ink) 13%,transparent);font:8px/1 var(--mono);white-space:nowrap;transform:translate(-50%,-50%);animation:aiEnter .65s cubic-bezier(.2,.8,.3,1) both,aiBob 2.1s ease-in-out .65s infinite}
+.ai-character i{font:16px/1 Manrope,sans-serif;color:var(--accent);font-style:normal;animation:aiSpark 1.7s ease-in-out infinite}
+.ai-character.gemini i{color:var(--highlight)}
+.ai-character.claude i{color:#c76838}.ai-character.antigravity i{color:#4c77cf}.ai-character.copilot i{color:#17a2a8}.ai-character.cursor i{color:#555}.ai-character.deepseek i{color:#3292e8}
+.ai-character[data-entry='left']{--entry-x:-105px;--entry-y:0px}.ai-character[data-entry='right']{--entry-x:105px;--entry-y:0px}.ai-character[data-entry='top']{--entry-x:0px;--entry-y:-90px}.ai-character[data-entry='bottom']{--entry-x:0px;--entry-y:90px}
+.ai-character[data-target='true']{border-color:var(--highlight);box-shadow:0 0 0 3px color-mix(in srgb,var(--highlight) 20%,transparent),0 5px 14px color-mix(in srgb,var(--ink) 14%,transparent)}
+.ai-particle-burst{position:fixed;z-index:32;width:1px;height:1px;pointer-events:none}
+.ai-particle-burst i{position:absolute;left:0;top:0;width:5px;height:5px;border-radius:50%;background:var(--highlight);animation:aiBurst .65s ease-out both;transform:rotate(var(--particle-angle)) translateY(-4px)}
+.ai-victory-message{position:absolute;z-index:34;left:0;bottom:calc(var(--brain-height) + 12px);width:max-content;max-width:min(84vw,300px);padding:8px 12px;border:1px solid var(--highlight);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 5px 16px color-mix(in srgb,var(--ink) 15%,transparent);font:10px var(--mono);text-align:center;transform:translateX(-50%);animation:aiMessage .22s ease-out both;pointer-events:none}
+.brain-pet-wrap[data-edge='left'] .ai-victory-message{left:8px;transform:none}
+.brain-pet-wrap[data-edge='right'] .ai-victory-message{left:-8px;transform:translateX(-100%)}
+@keyframes brainBackflip{0%,100%{transform:translateX(-50%) rotateX(0)}28%{transform:translateX(-50%) translateY(-15px) rotateX(150deg)}64%{transform:translateX(-50%) translateY(-9px) rotateX(300deg)}82%{transform:translateX(-50%) translateY(2px) rotateX(360deg)}}
+@keyframes brainIdleBlink{0%,36%,65%,100%{transform:scaleY(1)}48%,56%{transform:scaleY(.08)}}
+@keyframes brainNotice{from{transform:translateY(0) scale(1)}to{transform:translateY(-3px) scale(1.08)}}
+@keyframes brainChase{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-3px) rotate(5deg)}}
+@keyframes brainReach{from{transform:rotate(-4deg)}to{transform:rotate(-22deg)}}
+@keyframes brainKick{0%,100%{transform:rotate(0)}28%{transform:rotate(36deg)}65%{transform:rotate(-18deg)}}
+@keyframes aiEnter{from{opacity:0;transform:translate(calc(-50% + var(--entry-x)),calc(-50% + var(--entry-y))) scale(.35)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes aiBob{0%,100%{margin-top:0}50%{margin-top:-5px}}
+@keyframes aiSpark{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(18deg) scale(1.16)}}
+@keyframes aiBurst{0%{opacity:1;transform:rotate(var(--particle-angle)) translateY(-4px) scale(1)}100%{opacity:0;transform:rotate(var(--particle-angle)) translateY(-27px) scale(.25)}}
+@keyframes aiMessage{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){::view-transition-new(root){animation:none}.brain-pet[data-gesture='backflip'],.brain-pet[data-gesture='blink'] *, .brain-pet[data-ai-state] *, .ai-character,.ai-character i,.ai-particle-burst i,.ai-victory-message{animation:none!important}}
+
+/* Keep the learning network on one coordinate grid at every viewport size. */
+.network-art{height:auto;aspect-ratio:600/471}
+.network-svg{inset:6% 3%;width:94%;height:88%}
+@media(max-width:850px){.network-art{justify-self:center;width:min(100%,640px)}}
+
+/* Let the thought bubble rise as the brain wakes and opens its eyes. */
+.brain-message:not([hidden]){animation:brainThoughtEmerge 1.7s cubic-bezier(.16,1,.3,1) both;will-change:opacity,clip-path,translate,filter}
+.brain-message:not([hidden])::before,.brain-message:not([hidden])::after{transform:scale(.55);animation:thoughtCloudPuff .8s .16s cubic-bezier(.2,.8,.25,1) both}
+.brain-message:not([hidden]) .thought-tail::before,.brain-message:not([hidden]) .thought-tail::after{transform:scale(.4);animation:thoughtCloudPuff .72s .25s cubic-bezier(.2,.8,.25,1) both}
+.ai-character{will-change:translate}
+@keyframes brainThoughtEmerge{0%{opacity:0;filter:blur(5px);clip-path:ellipse(18% 10% at 50% 100%);translate:0 13px}45%{opacity:.76;filter:blur(1.5px);clip-path:ellipse(72% 58% at 50% 55%);translate:0 3px}100%{opacity:1;filter:blur(0);clip-path:ellipse(90% 100% at 50% 50%);translate:0 0}}
+@keyframes thoughtCloudPuff{0%{opacity:.25;transform:scale(.45)}75%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.brain-message:not([hidden]),.brain-message:not([hidden])::before,.brain-message:not([hidden])::after,.brain-message:not([hidden]) .thought-tail::before,.brain-message:not([hidden]) .thought-tail::after{animation:none!important;clip-path:none;translate:0 0;filter:none}}
